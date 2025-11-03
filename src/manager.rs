@@ -5,7 +5,7 @@ use crate::motion::Motion;
 use crate::prelude::AnimationConfig;
 use crate::sequence::AnimationSequence;
 
-use dioxus::prelude::{Readable, Signal, Writable};
+use dioxus::prelude::{Readable, ReadableExt, Signal, Writable, WritableExt};
 
 pub trait AnimationManager<T: Animatable + Send + 'static>: Clone + Copy {
     fn new(initial: T) -> Self;
@@ -30,7 +30,10 @@ impl<T: Animatable + Send + 'static> AnimationManager<T> for Signal<Motion<T>> {
     }
 
     fn animate_sequence(&mut self, sequence: AnimationSequence<T>) {
-        if let Some(first_step) = sequence.steps().first() {
+        if let Some(first_step) = sequence
+            .steps()
+            .first()
+        {
             let mut state = self.write();
             (*state).animate_to(first_step.target, (*first_step.config).clone());
             state.sequence = Some(sequence.into());
